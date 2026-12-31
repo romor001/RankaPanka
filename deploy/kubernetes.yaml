@@ -1,0 +1,70 @@
+# RankaPanka auf Kubernetes: ein Deployment, ein Service, eine Instanz.
+# Vorher das Abbild bauen und in eine Registry schieben, z. B.
+#   docker build --platform linux/amd64 -t registry.example.org/rankapanka:0.1.0 .
+#   docker push registry.example.org/rankapanka:0.1.0
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rankapanka
+  labels:
+    app: rankapanka
+spec:
+  # Genau eine Instanz: die Auftragswarteschlange liegt im Prozessspeicher.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rankapanka
+  template:
+    metadata:
+      labels:
+        app: rankapanka
+    spec:
+      containers:
+        - name: rankapanka
+          image: registry.example.org/rankapanka:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: RANKAPANKA_LANG
+              value: en-US
+            # Zugangsschutz: als Secret setzen, sonst bleibt der Dienst offen.
+            # - name: RANKAPANKA_BASIC_AUTH_USER
+            #   valueFrom: { secretKeyRef: { name: rankapanka, key: user } }
+            # - name: RANKAPANKA_BASIC_AUTH_PASSWORD
+            #   valueFrom: { secretKeyRef: { name: rankapanka, key: password } }
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          # Kein Volume: Uploads und Ergebnisse sollen flüchtig sein.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rankapanka
+spec:
+  selector:
+    app: rankapanka
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

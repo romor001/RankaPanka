@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+_site/
+.quarto/
+uploads/
+
+/.quarto/
+**/*.quarto_ipynb
+.pytest_cache/
+.ruff_cache/
+data/

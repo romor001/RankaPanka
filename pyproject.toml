@@ -1,0 +1,55 @@
+[project]
+name = "rankapanka"
+version = "0.1.0"
+description = "Word, PDF, Quarto oder Markdown zu einer Quarto-Website mit Schreibanalyse (docling + quarto-scientific-writing)"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "docling==2.157.0",
+    "fastapi>=0.170.8",
+    "pypdf>=7.4.2",
+    "python-multipart>=0.0.37",
+    "torch",
+    "torchvision",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "pyyaml>=6.0",
+    "python-docx>=1.1",
+    "reportlab>=4.0",
+    "httpx>=0.29.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["rankapanka"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+# startseite.py enthält die Übersetzungstexte; lange Zeilen sind dort Absicht.
+[tool.ruff.lint.per-file-ignores]
+"rankapanka/startseite.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# PyTorch aus dem CPU-Index: spart die CUDA-Bibliotheken (mehrere GB) im Container-Abbild.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

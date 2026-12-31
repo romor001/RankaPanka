@@ -1,0 +1,30 @@
+name: rankapanka
+
+services:
+  rankapanka:
+    build: .
+    image: rankapanka:latest
+    container_name: rankapanka
+    ports:
+      - "8000:8000"
+    environment:
+      RANKAPANKA_MAX_UPLOAD_MB: "20"
+      RANKAPANKA_MAX_PAGES: "100"
+      RANKAPANKA_RETENTION_HOURS: "24"
+      RANKAPANKA_LANG: "en-US"
+      # Zugangsschutz: beide setzen, sonst ist der Dienst offen (siehe README).
+      # RANKAPANKA_BASIC_AUTH_USER: "rankapanka"
+      # RANKAPANKA_BASIC_AUTH_PASSWORD: "bitte-aendern"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 4g
+    # Kein Volume: Uploads und Ergebnisse liegen in der Schreibschicht des
+    # Containers und verschwinden mit jedem Neu-Deploy (so gewollt).
