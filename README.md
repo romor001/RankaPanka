@@ -96,7 +96,7 @@ minutes; afterwards the container needs no network.
 ## Deployment
 
 Instructions for Docker, Docker Compose, CapRover, Kubernetes and Docker PaaS (Render, Railway,
-Fly.io) are in **[docs/deployment.md](docs/deployment.md)** (currently in German). In short:
+Fly.io) are in **[docs/deployment.md](docs/deployment.md)**. In short:
 
 | Route | File in repo | Note |
 |---|---|---|
